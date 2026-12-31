@@ -29,6 +29,62 @@
     line-height: 1.8;
   }
 
+  /* ========== 阅读进度条 ========== */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    z-index: 200;
+  }
+
+  /* ========== 主题切换按钮 ========== */
+  #themeToggle {
+    flex-shrink: 0; margin-left: auto; width: 36px; height: 36px;
+    border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; font-size: 15px;
+    transition: transform .25s, border-color .25s; line-height: 1;
+  }
+  #themeToggle:hover { transform: rotate(20deg) scale(1.1); border-color: var(--primary-light); }
+
+  /* ========== 数据统计 ========== */
+  .stats { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 34px; }
+  .stat {
+    background: rgba(255, 255, 255, .75); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 26px; min-width: 172px;
+    box-shadow: var(--shadow);
+  }
+  .stat .num { font-size: 30px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+  .stat .num small { font-size: 15px; font-weight: 700; }
+  .stat .label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ========== 深色模式 ========== */
+  body.dark {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --shadow: 0 4px 20px rgba(0, 0, 0, .35);
+    --shadow-hover: 0 12px 32px rgba(0, 0, 0, .5);
+  }
+  body.dark nav { background: rgba(15, 23, 42, .92); }
+  body.dark .nav-logo { color: var(--primary-light); }
+  body.dark .nav-inner a:hover { background: #312e81; }
+  body.dark .nav-inner a.active { background: var(--primary-light); color: #0f172a; }
+  body.dark header.hero { background: linear-gradient(160deg, #1e1b4b 0%, #0f172a 55%, #0b2a33 100%); }
+  body.dark .hero-badge { background: #312e81; color: #c7d2fe; }
+  body.dark .sec-tag { background: #312e81; color: #c7d2fe; }
+  body.dark .compare-box { background: linear-gradient(120deg, #312e81, #164e63); border-color: #4c1d95; }
+  body.dark .compare-box strong { color: #a5b4fc; }
+  body.dark .analogy-box { background: #422006; border-color: #92400e; }
+  body.dark .analogy-box h3 { color: #fbbf24; }
+  body.dark .analogy-box em { color: #fcd34d; }
+  body.dark .app-card .icon { background: linear-gradient(135deg, #312e81, #164e63); }
+  body.dark .app-card .eg { background: #312e81; color: #a5b4fc; }
+  body.dark .limit-card { border-left-color: #d97706; }
+  body.dark .detail-list .badge { background: #312e81; }
+  body.dark .summary { background: linear-gradient(150deg, #1e1b4b 0%, #312e81 60%, #155e75 130%); }
+  body.dark .stat { background: rgba(30, 41, 59, .75); }
+
   /* ========== 导航栏 ========== */
   nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
@@ -269,6 +325,8 @@
 </head>
 <body>
 
+<div id="progress"></div>
+
 <!-- ===== 导航栏 ===== -->
 <nav>
   <div class="nav-inner">
@@ -279,6 +337,7 @@
     <a href="#limits" data-nav>现存局限</a>
     <a href="#future" data-nav>未来方向</a>
     <a href="#summary" data-nav>学习总结</a>
+    <button id="themeToggle" title="切换深色 / 浅色模式">🌙</button>
   </div>
 </nav>
 
@@ -298,6 +357,11 @@
     <span style="animation-delay:.2s"></span><span style="animation-delay:.1s"></span>
     <span style="animation-delay:.3s"></span><span style="animation-delay:0s"></span>
     <span style="animation-delay:.25s"></span><span style="animation-delay:.15s"></span>
+  </div>
+  <div class="stats">
+    <div class="stat reveal"><div class="num"><span data-count="98">0</span><small>%+</small></div><div class="label">安静环境下的识别准确率</div></div>
+    <div class="stat reveal"><div class="num"><span data-count="100">0</span><small>+</small></div><div class="label">支持的语言与方言</div></div>
+    <div class="stat reveal"><div class="num"><span data-count="70">0</span><small>余年</small></div><div class="label">技术发展历史</div></div>
   </div>
   <div class="hero-meta">Artificial Intelligence · Course Project · 2026</div>
 </header>
@@ -564,7 +628,7 @@
 <footer>
   <div class="line"></div>
   <p>人工智能课程作业 · 选题：语音识别 · 2026</p>
-  <p>纯前端静态页面 · 双击 HTML 文件即可浏览</p>
+  <p>纯前端静态页面 · <strong style="color:var(--primary-light)">v2.0 体验升级版</strong> · 新增深色模式、阅读进度条与数据统计动画</p>
 </footer>
 
 <button id="backTop" title="回到顶部">↑</button>
@@ -602,6 +666,44 @@
   backTop.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+
+  /* ========== 阅读进度条 ========== */
+  const progressBar = document.getElementById('progress');
+  window.addEventListener('scroll', function () {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+  });
+
+  /* ========== 深色模式切换（记忆偏好） ========== */
+  const themeToggle = document.getElementById('themeToggle');
+  if (localStorage.getItem('asr-theme') === 'dark') {
+    document.body.classList.add('dark');
+    themeToggle.textContent = '☀️';
+  }
+  themeToggle.addEventListener('click', function () {
+    const dark = document.body.classList.toggle('dark');
+    themeToggle.textContent = dark ? '☀️' : '🌙';
+    localStorage.setItem('asr-theme', dark ? 'dark' : 'light');
+  });
+
+  /* ========== 数字滚动动画 ========== */
+  const statObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      statObserver.unobserve(e.target);
+      e.target.querySelectorAll('[data-count]').forEach(function (el) {
+        const target = +el.dataset.count;
+        let cur = 0;
+        const step = Math.max(1, Math.round(target / 40));
+        const t = setInterval(function () {
+          cur = Math.min(target, cur + step);
+          el.textContent = cur;
+          if (cur >= target) clearInterval(t);
+        }, 30);
+      });
+    });
+  }, { threshold: 0.4 });
+  document.querySelectorAll('.stats').forEach(function (s) { statObserver.observe(s); });
 
   /* ========== 模拟语音转文字演示 ========== */
   const demoText = document.getElementById('demoText');
